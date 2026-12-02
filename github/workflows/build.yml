@@ -1,3 +1,4 @@
+
 name: Build APK
 
 on:
@@ -12,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Extract project ZIP
-        run: unzip -q K18Player-source.zip
+        run: unzip -o K18Player-source.zip -d extracted
 
       - uses: actions/setup-java@v4
         with:
@@ -24,11 +25,11 @@ jobs:
           gradle-version: 8.14.3
 
       - name: Build Debug APK
-        working-directory: K18Player
+        working-directory: extracted/K18Player
         run: gradle assembleDebug --stacktrace
 
       - name: Build Release APK
-        working-directory: K18Player
+        working-directory: extracted/K18Player
         run: gradle assembleRelease --stacktrace
 
       - name: Upload APK
@@ -36,6 +37,6 @@ jobs:
         if: always()
         with:
           name: K18Player-APK
-          path: K18Player/app/build/outputs/apk/**/*.apk
+          path: extracted/K18Player/app/build/outputs/apk/**/*.apk
           if-no-files-found: warn
         
