@@ -1,0 +1,51 @@
+
+name: Build K18Player APK
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify ZIP
+        run: |
+          ls -la
+          test -f K18Player-source.zip
+
+      - name: Extract project
+        run: |
+          unzip -o K18Player-source.zip -d extracted
+          ls -la extracted/K18Player
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.14.3
+
+      - name: Build Debug APK
+        working-directory: extracted/K18Player
+        run: gradle assembleDebug --stacktrace
+
+      - name: Build Release APK
+        working-directory: extracted/K18Player
+        run: gradle assembleRelease --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: K18Player-APK
+          path: extracted/K18Player/app/build/outputs/apk/**/*.apk
+          if-no-files-found: warn
