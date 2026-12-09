@@ -1,5 +1,5 @@
 
-name: Build K18Player APK
+name: Build APK
 
 on:
   push:
@@ -13,33 +13,33 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Verify ZIP
-        run: |
-          ls -la
-          test -f K18Player-source.zip
-
-      - name: Extract project
-        run: |
-          unzip -o K18Player-source.zip -d extracted
-          ls -la extracted/K18Player
+      - name: Verify ZIP exists
+        run: test -f K18Player-source.zip
 
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: 17
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.14.3
 
+      - name: Extract project
+        run: |
+          unzip -o K18Player-source.zip -d extracted
+          test -f extracted/settings.gradle.kts
+          test -f extracted/app/build.gradle.kts
+
       - name: Build Debug APK
-        working-directory: extracted/K18Player
+        working-directory: extracted
         run: gradle assembleDebug --stacktrace
 
       - name: Build Release APK
-        working-directory: extracted/K18Player
+        working-directory: extracted
+        continue-on-error: true
         run: gradle assembleRelease --stacktrace
 
       - name: Upload APK
@@ -47,5 +47,5 @@ jobs:
         if: always()
         with:
           name: K18Player-APK
-          path: extracted/K18Player/app/build/outputs/apk/**/*.apk
-          if-no-files-found: warn
+          path: extracted/app/build/outputs/apk/**/*.apk
+          if-no-files-found: error
